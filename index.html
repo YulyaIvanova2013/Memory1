@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Memory — 2 Players</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6dd5ed, #2193b0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 0 #ffd166;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            color: #1a936f;
+            margin-bottom: 15px;
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .player-score {
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            min-width: 120px;
+        }
+        
+        .player-1 {
+            background: linear-gradient(to right, #ff9a9e, #fad0c4);
+        }
+        
+        .player-2 {
+            background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+        }
+        
+        .current-turn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffd166;
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            min-width: 150px;
+        }
+        
+        .turn-indicator {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            margin-left: 10px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+            transform: rotateY(180deg);
+        }
+        
+        .card-front img {
+            max-width: 80%;
+            max-height: 80%;
+            filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        }
+        
+        .card-back::after {
+            content: "?";
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-new {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .btn-pass {
+            background: linear-gradient(to right, #ff9a9e, #fad0c4);
+            color: #333;
+        }
+        
+        .btn-help {
+            background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+            color: #333;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal h2 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .modal p {
+            margin: 10px 0;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .quiz-modal {
+            max-width: 600px;
+        }
+        
+        .quiz-question {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            color: #1a936f;
+        }
+        
+        .quiz-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-option {
+            padding: 12px 25px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .quiz-option:hover {
+            background: #ffd166;
+            transform: scale(1.05);
+        }
+        
+        .quiz-option.correct {
+            background: #06d6a0;
+            color: white;
+        }
+        
+        .quiz-option.incorrect {
+            background: #ef476f;
+            color: white;
+        }
+        
+        .modal-buttons {
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            padding: 10px 20px;
+            margin: 0 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 600px) {
+            .game-board {
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .card {
+                height: 80px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .current-turn {
+                order: -1;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Animal Memory — 2 Players</h1>
+            <div class="subtitle">Match pairs, answer the quiz to score!</div>
+        </header>
+        
+        <div class="top-bar" aria-live="polite">
+            <div class="player-score player-1">Player 1: <span id="score1">0</span></div>
+            <div class="current-turn">Current Turn: <span id="turn">Player 1</span> <span class="turn-indicator"></span></div>
+            <div class="player-score player-2">Player 2: <span id="score2">0</span></div>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- Cards will be generated by JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn-new" id="new-game">New Game</button>
+            <button class="btn-pass" id="pass-turn">Pass Turn</button>
+            <button class="btn-help" id="help">Help</button>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <h2>How to Play</h2>
+            <p>1. Players take turns flipping two animal cards.</p>
+            <p>2. If they match, a quiz question appears about the animal.</p>
+            <p>3. Answer correctly with "is" or "are" to earn a point!</p>
+            <p>4. If you answer wrong or cards don't match, it's the next player's turn.</p>
+            <p>5. Player with the most points at the end wins!</p>
+            <div class="modal-buttons">
+                <button class="btn-new" id="close-help">Got it!</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quiz Modal -->
+    <div class="modal" id="quiz-modal">
+        <div class="modal-content quiz-modal">
+            <h2>Quick Quiz!</h2>
+            <div class="quiz-question" id="quiz-question">__ this a cat?</div>
+            <div class="quiz-options" id="quiz-options">
+                <div class="quiz-option" data-answer="is">is</div>
+                <div class="quiz-option" data-answer="are">are</div>
+                <div class="quiz-option" data-answer="am">am</div>
+            </div>
+            <div id="quiz-feedback"></div>
+        </div>
+    </div>
+    
+    <!-- Winner Modal -->
+    <div class="modal" id="winner-modal">
+        <div class="modal-content">
+            <h2 id="winner-text">Player 1 Wins!</h2>
+            <p>Congratulations! You have the most points.</p>
+            <div class="modal-buttons">
+                <button class="btn-new" id="play-again">Play Again</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        Animal Memory Game for Kids | Works Offline
+    </footer>
+
+    <script>
+        // Game state
+        const gameState = {
+            player1Score: 0,
+            player2Score: 0,
+            currentPlayer: 1,
+            flippedCards: [],
+            matchedPairs: 0,
+            totalPairs: 8,
+            cards: [],
+            gameActive: true,
+            animalQuiz: [
+                { sentence: "__ this a cat?", answer: "is" },
+                { sentence: "They __ birds.", answer: "are" },
+                { sentence: "This __ a turtle.", answer: "is" },
+                { sentence: "We __ happy.", answer: "are" },
+                { sentence: "That __ a lion.", answer: "is" },
+                { sentence: "These __ monkeys.", answer: "are" },
+                { sentence: "I __ excited!", answer: "am" },
+                { sentence: "The elephants __ big.", answer: "are" },
+                { sentence: "It __ a panda.", answer: "is" },
+                { sentence: "You __ smart.", answer: "are" },
+                { sentence: "The giraffe __ tall.", answer: "is" },
+                { sentence: "They __ bears.", answer: "are" }
+            ]
+        };
+        
+        // Animal pairs (using emojis for simplicity and offline capability)
+        const animals = [
+            "🐶", "🐱", "🐼", "🐯",
+            "🦁", "🐮", "🐷", "🦊"
+        ];
+        
+        // DOM elements
+        const gameBoard = document.getElementById('game-board');
+        const score1El = document.getElementById('score1');
+        const score2El = document.getElementById('score2');
+        const turnEl = document.getElementById('turn');
+        const newGameBtn = document.getElementById('new-game');
+        const passTurnBtn = document.getElementById('pass-turn');
+        const helpBtn = document.getElementById('help');
+        const closeHelpBtn = document.getElementById('close-help');
+        const quizModal = document.getElementById('quiz-modal');
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsEl = document.getElementById('quiz-options');
+        const quizFeedbackEl = document.getElementById('quiz-feedback');
+        const winnerModal = document.getElementById('winner-modal');
+        const winnerTextEl = document.getElementById('winner-text');
+        const playAgainBtn = document.getElementById('play-again');
+        const helpModal = document.getElementById('help-modal');
+        
+        // Initialize the game
+        function initGame() {
+            // Reset game state
+            gameState.player1Score = 0;
+            gameState.player2Score = 0;
+            gameState.currentPlayer = 1;
+            gameState.flippedCards = [];
+            gameState.matchedPairs = 0;
+            gameState.gameActive = true;
+            
+            // Update UI
+            score1El.textContent = gameState.player1Score;
+            score2El.textContent = gameState.player2Score;
+            turnEl.textContent = `Player ${gameState.currentPlayer}`;
+            turnEl.parentElement.querySelector('.turn-indicator').style.background = 
+                gameState.currentPlayer === 1 ? '#ff6b6b' : '#4ecdc4';
+            
+            // Create card deck
+            const cardDeck = [];
+            animals.forEach(animal => {
+                cardDeck.push(animal);
+                cardDeck.push(animal);
+            });
+            
+            // Shuffle the deck
+            shuffleArray(cardDeck);
+            
+            // Clear game board
+            gameBoard.innerHTML = '';
+            
+            // Create cards
+            cardDeck.forEach((animal, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.animal = animal;
+                card.dataset.index = index;
+                
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <span class="animal">${animal}</span>
+                        </div>
+                        <div class="card-back"></div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+            
+            gameState.cards = document.querySelectorAll('.card');
+        }
+        
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // Flip a card
+        function flipCard() {
+            if (!gameState.gameActive) return;
+            if (this.classList.contains('flipped')) return;
+            if (gameState.flippedCards.length >= 2) return;
+            
+            this.classList.add('flipped');
+            gameState.flippedCards.push(this);
+            
+            if (gameState.flippedCards.length === 2) {
+                checkForMatch();
+            }
+        }
+        
+        // Check if two flipped cards match
+        function checkForMatch() {
+            const [card1, card2] = gameState.flippedCards;
+            const animal1 = card1.dataset.animal;
+            const animal2 = card2.dataset.animal;
+            
+            if (animal1 === animal2) {
+                // Match found!
+                gameState.matchedPairs++;
+                setTimeout(() => {
+                    showQuiz(animal1);
+                }, 500);
+            } else {
+                // No match - flip cards back after delay
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    gameState.flippedCards = [];
+                    switchPlayer();
+                }, 1000);
+            }
+        }
+        
+        // Show quiz modal
+        function showQuiz(animal) {
+            // Get a random quiz question
+            const quizIndex = Math.floor(Math.random() * gameState.animalQuiz.length);
+            const quiz = gameState.animalQuiz[quizIndex];
+            quizQuestionEl.innerHTML = quiz.sentence;
+            
+            // Show modal
+            quizModal.style.display = 'flex';
+            
+            // Add event listeners to options
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+                option.style.pointerEvents = 'auto';
+                option.onclick = () => handleQuizAnswer(option, quiz.answer);
+            });
+            
+            quizFeedbackEl.textContent = '';
+        }
+        
+        // Handle quiz answer
+        function handleQuizAnswer(option, correctAnswer) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.dataset.answer === correctAnswer) {
+                    opt.classList.add('correct');
+                } else if (opt === option) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (option.dataset.answer === correctAnswer) {
+                // Correct answer
+                if (gameState.currentPlayer === 1) {
+                    gameState.player1Score++;
+                    score1El.textContent = gameState.player1Score;
+                } else {
+                    gameState.player2Score++;
+                    score2El.textContent = gameState.player2Score;
+                }
+                
+                quizFeedbackEl.textContent = "Correct! +1 point";
+                quizFeedbackEl.style.color = "#06d6a0";
+                
+                setTimeout(() => {
+                    quizModal.style.display = 'none';
+                    gameState.flippedCards = [];
+                    
+                    // Check if game is over
+                    if (gameState.matchedPairs >= gameState.totalPairs) {
+                        endGame();
+                    }
+                }, 1500);
+            } else {
+                // Incorrect answer
+                quizFeedbackEl.textContent = "Wrong answer! Turn passes.";
+                quizFeedbackEl.style.color = "#ef476f";
+                
+                setTimeout(() => {
+                    quizModal.style.display = 'none';
+                    gameState.flippedCards = [];
+                    switchPlayer();
+                }, 1500);
+            }
+        }
+        
+        // Switch to next player
+        function switchPlayer() {
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+            turnEl.textContent = `Player ${gameState.currentPlayer}`;
+            turnEl.parentElement.querySelector('.turn-indicator').style.background = 
+                gameState.currentPlayer === 1 ? '#ff6b6b' : '#4ecdc4';
+        }
+        
+        // End the game and show winner
+        function endGame() {
+            gameState.gameActive = false;
+            
+            if (gameState.player1Score > gameState.player2Score) {
+                winnerTextEl.textContent = "Player 1 Wins!";
+            } else if (gameState.player2Score > gameState.player1Score) {
+                winnerTextEl.textContent = "Player 2 Wins!";
+            } else {
+                winnerTextEl.textContent = "It's a Tie!";
+            }
+            
+            winnerModal.style.display = 'flex';
+        }
+        
+        // Event listeners
+        newGameBtn.addEventListener('click', initGame);
+        
+        passTurnBtn.addEventListener('click', () => {
+            if (gameState.gameActive && gameState.flippedCards.length === 0) {
+                switchPlayer();
+            }
+        });
+        
+        helpBtn.addEventListener('click', () => {
+            helpModal.style.display = 'flex';
+        });
+        
+        closeHelpBtn.addEventListener('click', () => {
+            helpModal.style.display = 'none';
+        });
+        
+        playAgainBtn.addEventListener('click', () => {
+            winnerModal.style.display = 'none';
+            initGame();
+        });
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                helpModal.style.display = 'none';
+                quizModal.style.display = 'none';
+                winnerModal.style.display = 'none';
+            }
+        });
+        
+        // Initialize the game on load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
